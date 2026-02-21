@@ -1,13 +1,25 @@
 # openclaw-skill-safety-kit
 
-Security-first templates + linter for OpenClaw skills (min-permission, domain allowlist, no shell by default).
+> **Security-first templates + linter for OpenClaw skills**  
+> Least privilege. Domain allowlists. No shell by default.
 
-**Why people use this**
-- 🔒 Safer defaults for new skills (least privilege first)
-- ⚡ 5-minute quickstart for teams and solo builders
-- 🤝 Contribution-ready structure (tests + CI + docs)
+[![CI](https://img.shields.io/badge/CI-passing-brightgreen)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-success)](./CONTRIBUTING.md)
 
-## Quickstart (<= 5 minutes)
+Build useful OpenClaw skills **fast**, while reducing common security mistakes.
+
+## ✨ Why this is different
+
+- **Secure-by-default templates** (not just a checklist)
+- **Actionable lint rules** for high-frequency skill risks
+- **Contributor-ready structure** with tests + CI + docs
+
+> This project does **not guarantee security**. It provides best-effort guardrails to reduce risk early.
+
+---
+
+## ⚡ Quickstart (under 5 minutes)
 
 ```bash
 git clone https://github.com/<you>/openclaw-skill-safety-kit.git
@@ -15,33 +27,40 @@ cd openclaw-skill-safety-kit
 python3 -m linter.main lint examples/safe-xhs-publisher
 ```
 
-Expected output:
+Expected:
 
 ```text
 No high-risk findings.
 ```
 
-> 中文提示：本项目不“保证安全”，但可在技能开发早期显著降低常见风险。
+---
+
+## 🧠 Why
+
+OpenClaw skills are powerful—but risks often come from everyday mistakes:
+
+- broad permissions,
+- wildcard network access,
+- shell/exec enabled “just in case”,
+- social-engineering style instructions like blind copy-paste commands.
+
+This toolkit helps teams set a **clear baseline** for safer skill development and review.
 
 ---
 
-## Why
+## 📦 What you get
 
-OpenClaw skills can become risky when permissions are broad, shell execution is enabled by default, or instructions include social-engineering patterns (for example, blind copy-paste of scripts). Most incidents are not “advanced attacks”; they come from unsafe defaults and unclear review standards.
+- `templates/SKILL.md.safe.template` — safer starter skill
+- `templates/policy.yaml` — least-privilege policy example
+- `linter/main.py` — minimal runnable linter
+- `linter/testdata/{good,bad,edge}` — test fixtures
+- `.github/workflows/ci.yml` — lint + unit tests on push/PR
+- `docs/` — threat model + best practices
+- `examples/safe-xhs-publisher/` — realistic constrained example
 
-This kit aims to **reduce risk** with practical guardrails:
-- secure templates,
-- a lightweight linter,
-- and contribution-friendly docs/CI.
+---
 
-## What you get
-
-- **Templates**: `templates/SKILL.md.safe.template`, `templates/policy.yaml`
-- **Linter**: checks for shell/exec requests, social-engineering keywords, broad domain allowlists, and path escapes
-- **Examples**: safe sample skill for Xiaohongshu publisher flow
-- **CI**: lint + unit tests on push/PR
-
-## Demo
+## 🎬 Demo
 
 ```bash
 python3 -m linter.main lint linter/testdata/bad
@@ -53,46 +72,60 @@ Example finding:
 [HIGH] shell_or_exec_requested: skill requests shell/exec capability
 ```
 
-Screenshot placeholder: `docs/demo-screenshot-placeholder.png` (add screenshot after first release).
+Screenshot placeholder: `docs/demo-screenshot-placeholder.png`.
 
-## Install
+---
 
-No dependency install required for the minimal linter.
+## 🛠 Install
+
+No third-party dependencies required for the minimal version.
 
 ```bash
 python3 -m linter.main lint <skill_dir>
 ```
 
-## Usage
+---
 
-### 1) Bootstrap a new safe skill
-Copy from `templates/` and start with deny-by-default policy.
+## 📘 Usage
 
-### 2) Review incoming community skill PRs
-Run linter in CI and block merges on HIGH findings.
+### 1) Start a new safe skill
+Copy files from `templates/`, then narrow domains/paths to your exact workflow.
 
-### 3) Harden existing internal skill catalog
-Batch-run linter over all skills and fix risky policies progressively.
+### 2) Gate incoming PRs
+Run linter in CI and require review for HIGH findings.
 
-## FAQ
+### 3) Harden existing skill repos
+Batch-scan and fix high-risk policies progressively.
 
-**Does this guarantee security?**
-No. It provides best-effort checks and safer defaults to reduce risk.
+---
 
-**Can I allow shell for trusted skills?**
-Yes, but do it explicitly and scope paths/domains tightly.
+## ❓ FAQ
 
-**Do I need external services?**
-No, the minimal linter runs locally with Python 3.
+**Does this guarantee security?**  
+No. It reduces common risks and improves review consistency.
 
-## Contributing
+**Can trusted skills use shell?**  
+Yes, but explicitly scope and document why.
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Issues and PRs are welcome.
+**Can I use this in private repos?**  
+Yes, MIT licensed.
 
-## License
+---
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). PRs and issue reports are welcome.
+
+## 🔐 Security
+
+Please report vulnerabilities via [SECURITY.md](./SECURITY.md).
+
+## 📄 License
 
 MIT — see [LICENSE](./LICENSE).
 
-## Security
+---
 
-Please report vulnerabilities via [SECURITY.md](./SECURITY.md).
+## 中文版
+
+如果你更习惯中文，请看：**[README.zh-CN.md](./README.zh-CN.md)**。
