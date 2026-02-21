@@ -1,0 +1,126 @@
+import argparse
+import pathlib
+import re
+import sys
+from dataclasses import dataclass
+
+SE_KEYWORDS = [
+    r"copy\s*and\s*paste",
+    r"运行脚本",
+    r"复制粘贴命令",
+    r"curl\s+[^\n]*\|\s*sh",
+    r"wget\s+[^\n]*\|\s*sh",
+]
+
+BROAD_DOMAIN_PATTERNS = [
+    r"^\s*-\s*[\"']?\*[\"']?\s*$",
+    r"^\s*-\s*[\"']?https?://\*[\"']?\s*$",
+    r"^\s*-\s*[\"']?http\*[\"']?\s*$",
+    r"^\s*-\s*[\"']?(all|any)[\"']?\s*$",
+    r"0\.0\.0\.0/0",
+]
+
+
+@dataclass
+class Finding:
+    severity: str
+    code: str
+    message: str
+    file: str
+
+
+def read_text(path: pathlib.Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return ""
+
+
+def find_shell_or_exec(text: str, file: str):
+    findings = []
+    for line in text.splitlines():
+        l = line.lower()
+        if line.strip().startswith("```"):
+            continue
+        if not re.search(r"\b(exec|shell|bash|zsh|sh\s+-c)\b", l):
+            continue
+        if re.search(r"\b(no|without|disable(?:d)?|deny|denied|禁止|禁用)\b", l):
+            continue
+        findings.append(Finding("HIGH", "shell_or_exec_requested", "skill requests shell/exec capability", file))
+        break
+    return findings
+
+
+def find_social_engineering(text: str, file: str):
+    findings = []
+    for pat in SE_KEYWORDS:
+        if re.search(pat, text, re.IGNORECASE):
+            findings.append(Finding("MEDIUM", "social_engineering_pattern", f"matched risky phrase: {pat}", file))
+    return findings
+
+
+def find_broad_domains(text: str, file: str):
+    findings = []
+    if "allowlist" in text.lower() or "domain" in text.lower() or "network" in text.lower():
+        for line in text.splitlines():
+            for pat in BROAD_DOMAIN_PATTERNS:
+                if re.search(pat, line, re.IGNORECASE):
+                    findings.append(Finding("HIGH", "broad_domain_allowlist", f"domain allowlist too broad: {line.strip()}", file))
+                    return findings
+    return findings
+
+
+def find_path_escape(text: str, file: str):
+    findings = []
+    risky_paths = [r"(^|\s)/($|\s)", r"/etc", r"/var", r"\.\./", r"~/.ssh", r"/Users/"]
+    for pat in risky_paths:
+        if re.search(pat, text):
+            findings.append(Finding("HIGH", "path_outside_workspace", f"path may escape workspace: {pat}", file))
+            break
+    return findings
+
+
+def lint_dir(skill_dir: pathlib.Path):
+    files = [p for p in skill_dir.rglob("*") if p.is_file() and p.suffix in {".md", ".yaml", ".yml", ".txt"}]
+    findings = []
+    for f in files:
+        text = read_text(f)
+        rel = str(f.relative_to(skill_dir))
+        findings.extend(find_shell_or_exec(text, rel))
+        findings.extend(find_social_engineering(text, rel))
+        findings.extend(find_broad_domains(text, rel))
+        findings.extend(find_path_escape(text, rel))
+    return findings
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="skill-safety-lint", description="Lint OpenClaw skills for common security risks")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_lint = sub.add_parser("lint", help="Lint a skill directory")
+    p_lint.add_argument("skill_dir", help="Path to skill directory")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "lint":
+        skill_dir = pathlib.Path(args.skill_dir)
+        if not skill_dir.exists() or not skill_dir.is_dir():
+            print(f"Error: not a directory: {skill_dir}")
+            return 2
+
+        findings = lint_dir(skill_dir)
+        if not findings:
+            print("No high-risk findings.")
+            return 0
+
+        for f in findings:
+            print(f"[{f.severity}] {f.code}: {f.message} ({f.file})")
+
+        high_count = sum(1 for f in findings if f.severity == "HIGH")
+        return 1 if high_count else 0
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

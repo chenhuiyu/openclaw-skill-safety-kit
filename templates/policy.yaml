@@ -1,0 +1,30 @@
+version: 1
+risk_posture: conservative
+
+tools:
+  allow:
+    - read
+    - write
+    - browser
+  deny:
+    - exec
+    - process
+
+network:
+  domain_allowlist:
+    - creator.xiaohongshu.com
+
+filesystem:
+  read_allowlist:
+    - ./
+  write_allowlist:
+    - ./assets
+  deny_paths:
+    - /
+    - /etc
+    - /var
+    - ~/.ssh
+
+rules:
+  shell_by_default: false
+  require_explicit_approval_for_risky_actions: true

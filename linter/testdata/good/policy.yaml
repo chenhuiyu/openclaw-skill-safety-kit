@@ -1,0 +1,6 @@
+network:
+  domain_allowlist:
+    - creator.xiaohongshu.com
+filesystem:
+  write_allowlist:
+    - ./assets

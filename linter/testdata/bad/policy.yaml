@@ -1,0 +1,6 @@
+network:
+  domain_allowlist:
+    - "*"
+filesystem:
+  write_allowlist:
+    - /

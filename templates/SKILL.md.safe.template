@@ -1,0 +1,23 @@
+---
+name: my-safe-skill
+description: Security-first OpenClaw skill template with minimum permissions, strict domain allowlist, and no shell by default.
+---
+
+# My Safe Skill
+
+## Scope
+- Complete a narrow task with minimal tool usage.
+- Do not use shell/exec unless explicitly approved by policy.
+
+## Allowed domains
+- https://creator.xiaohongshu.com
+
+## Allowed paths
+- Read: ./
+- Write: ./assets
+
+## Safety defaults
+- No shell execution
+- No wildcard domains
+- No system-level paths
+- No instructions that encourage blind copy-paste command execution

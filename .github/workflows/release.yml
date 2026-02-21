@@ -1,0 +1,14 @@
+name: Release Placeholder
+
+on:
+  workflow_dispatch:
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: TODO
+        run: |
+          echo "TODO: generate changelog from conventional commits"
+          echo "TODO: create GitHub release draft"

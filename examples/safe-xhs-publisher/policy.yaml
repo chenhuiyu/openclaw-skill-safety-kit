@@ -1,0 +1,11 @@
+tools:
+  allow: [read, write, browser]
+  deny: [exec, process]
+network:
+  domain_allowlist:
+    - creator.xiaohongshu.com
+filesystem:
+  read_allowlist:
+    - ./
+  write_allowlist:
+    - ./assets
