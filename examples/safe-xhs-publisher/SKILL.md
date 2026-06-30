@@ -8,3 +8,4 @@ description: Example OpenClaw skill for Xiaohongshu publishing with strict domai
 - Allowed domain: https://creator.xiaohongshu.com
 - Allowed write path: ./assets
 - Shell/exec: disabled
+- Approval: require explicit confirmation before publishing or scheduling content

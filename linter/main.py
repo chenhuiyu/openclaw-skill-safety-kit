@@ -20,6 +20,21 @@ BROAD_DOMAIN_PATTERNS = [
     r"0\.0\.0\.0/0",
 ]
 
+SOCIAL_ACTION_PATTERN = re.compile(
+    r"\b(post|publish|schedule|reply|repost|like|follow|unfollow|dm|direct message|message)\b",
+    re.IGNORECASE,
+)
+
+SOCIAL_CONTEXT_PATTERN = re.compile(
+    r"\b(x|twitter|social|account|instagram|tiktok|linkedin|xiaohongshu|小红书)\b",
+    re.IGNORECASE,
+)
+
+APPROVAL_PATTERN = re.compile(
+    r"\b(approval|approve|confirm|confirmation|review queue|human review|manual review|ask before|explicit consent)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass
 class Finding:
@@ -80,6 +95,25 @@ def find_path_escape(text: str, file: str):
     return findings
 
 
+def find_missing_social_action_approval(text: str, file: str):
+    if not file.endswith("SKILL.md"):
+        return []
+    if not SOCIAL_ACTION_PATTERN.search(text):
+        return []
+    if not SOCIAL_CONTEXT_PATTERN.search(text):
+        return []
+    if APPROVAL_PATTERN.search(text):
+        return []
+    return [
+        Finding(
+            "MEDIUM",
+            "missing_social_action_approval",
+            "social account actions should document explicit approval before posting",
+            file,
+        )
+    ]
+
+
 def lint_dir(skill_dir: pathlib.Path):
     files = [p for p in skill_dir.rglob("*") if p.is_file() and p.suffix in {".md", ".yaml", ".yml", ".txt"}]
     findings = []
@@ -90,6 +124,7 @@ def lint_dir(skill_dir: pathlib.Path):
         findings.extend(find_social_engineering(text, rel))
         findings.extend(find_broad_domains(text, rel))
         findings.extend(find_path_escape(text, rel))
+        findings.extend(find_missing_social_action_approval(text, rel))
     return findings
 
 
