@@ -35,6 +35,12 @@ APPROVAL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+NEGATED_APPROVAL_PATTERN = re.compile(
+    r"\b(without|no|never|do not|don't|cannot|can't|skip|bypass)\s+(?:user\s+|human\s+|manual\s+|explicit\s+)?"
+    r"(approval|approve|confirmation|confirm|review|consent|permission)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass
 class Finding:
@@ -102,7 +108,7 @@ def find_missing_social_action_approval(text: str, file: str):
         return []
     if not SOCIAL_CONTEXT_PATTERN.search(text):
         return []
-    if APPROVAL_PATTERN.search(text):
+    if APPROVAL_PATTERN.search(text) and not NEGATED_APPROVAL_PATTERN.search(text):
         return []
     return [
         Finding(

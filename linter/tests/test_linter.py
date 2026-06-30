@@ -33,6 +33,11 @@ class LinterTests(unittest.TestCase):
         codes = {f.code for f in findings}
         self.assertNotIn("missing_social_action_approval", codes)
 
+    def test_negated_social_action_approval(self):
+        findings = lint_dir(TESTDATA / "negated-approval")
+        codes = {f.code for f in findings}
+        self.assertIn("missing_social_action_approval", codes)
+
 
 if __name__ == "__main__":
     unittest.main()
