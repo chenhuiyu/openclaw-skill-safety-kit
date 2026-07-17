@@ -15,10 +15,13 @@ SE_KEYWORDS = [
 BROAD_DOMAIN_PATTERNS = [
     r"^\s*-\s*[\"']?\*[\"']?\s*$",
     r"^\s*-\s*[\"']?https?://\*[\"']?\s*$",
+    r"^\s*-\s*[\"']?(?:https?://)?\*\.[^/\s\"']+(?:/[^\s\"']*)?[\"']?\s*$",
     r"^\s*-\s*[\"']?http\*[\"']?\s*$",
     r"^\s*-\s*[\"']?(all|any)[\"']?\s*$",
     r"0\.0\.0\.0/0",
 ]
+
+HTTP_URL_PATTERN = re.compile(r"https?://[^\s<>()\[\]\"']+", re.IGNORECASE)
 
 SOCIAL_ACTION_PATTERN = re.compile(
     r"\b(post|publish|schedule|reply|repost|like|follow|unfollow|dm|direct message|message)\b",
@@ -94,8 +97,9 @@ def find_broad_domains(text: str, file: str):
 def find_path_escape(text: str, file: str):
     findings = []
     risky_paths = [r"(^|\s)/($|\s)", r"/etc", r"/var", r"\.\./", r"~/.ssh", r"/Users/"]
+    text_without_http_urls = HTTP_URL_PATTERN.sub("", text)
     for pat in risky_paths:
-        if re.search(pat, text):
+        if re.search(pat, text_without_http_urls):
             findings.append(Finding("HIGH", "path_outside_workspace", f"path may escape workspace: {pat}", file))
             break
     return findings
