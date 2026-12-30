@@ -3,7 +3,7 @@
 > **Security-first templates + linter for OpenClaw skills**  
 > Least privilege. Domain allowlists. No shell by default.
 
-[![CI](https://img.shields.io/badge/CI-passing-brightgreen)](#)
+[![CI](https://github.com/chenhuiyu/openclaw-skill-safety-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/chenhuiyu/openclaw-skill-safety-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-success)](./CONTRIBUTING.md)
 
@@ -22,7 +22,7 @@ Build useful OpenClaw skills **fast**, while reducing common security mistakes.
 ## ⚡ Quickstart (under 5 minutes)
 
 ```bash
-git clone https://github.com/<you>/openclaw-skill-safety-kit.git
+git clone https://github.com/chenhuiyu/openclaw-skill-safety-kit.git
 cd openclaw-skill-safety-kit
 python3 -m linter.main lint examples/safe-xhs-publisher
 ```
@@ -34,6 +34,14 @@ No high-risk findings.
 ```
 
 ---
+
+## Verify the scanner locally
+
+| Check | Command | What to look for |
+| --- | --- | --- |
+| Expected findings | `python3 -m linter.main lint linter/testdata/bad` | Review the reported rule and file for each fixture |
+| Regression suite | `python3 -m unittest discover -s linter/tests -p 'test_*.py' -v` | All assertions pass |
+| Your own skill | `python3 -m linter.main lint path/to/skill` | Review permissions and external destinations manually as well |
 
 ## 🧠 Why
 
