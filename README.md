@@ -137,3 +137,7 @@ MIT — see [LICENSE](./LICENSE).
 ## 中文版
 
 如果你更习惯中文，请看：**[README.zh-CN.md](./README.zh-CN.md)**。
+
+---
+
+[Project map · 项目地图](https://github.com/chenhuiyu/chenhuiyu.github.io#项目地图--project-map) · [Build an agent](https://github.com/chenhuiyu/agent-engineering-from-scratch) · [Release checks](https://github.com/chenhuiyu/shipcheck)
