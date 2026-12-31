@@ -7,7 +7,15 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-success)](./CONTRIBUTING.md)
 
-Build useful OpenClaw skills **fast**, while reducing common security mistakes.
+Review the permissions a skill requests before you run it. The sample publisher gives you a concrete comparison. Which destinations does publishing require? Would the same task need a shell?
+
+| Finding | Review question |
+| --- | --- |
+| Broad network access | Which exact destination handles the request? |
+| Shell access | Can the existing tool interface perform this step? |
+| No high-risk findings | Which runtime behavior still needs manual review? |
+
+A clean scan means the configured static checks found no matching high-risk pattern. It cannot establish what a skill will do at runtime.
 
 ## ✨ Why this is different
 
